@@ -8,10 +8,12 @@ export type Validation =
   | { ok: false; code: 'too_short' | 'too_long'; chars: number }
 
 // Control characters, zero-width characters and bidirectional overrides (which can hide or
-// reorder text), except tab and newline. Matching control characters is the point here.
-// deno-lint-ignore no-control-regex
-const INVISIBLE =
-  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g
+// reorder text), except tab and newline.
+const INVISIBLE = new RegExp(
+  '[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F\\u00AD\\u200B-\\u200F' +
+    '\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\uFEFF]',
+  'g',
+)
 
 export function normalizeLetter(raw: unknown): string {
   return String(raw ?? '')

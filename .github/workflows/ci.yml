@@ -52,6 +52,8 @@ jobs:
             echo "SCREENER=stub"
             echo "TURNSTILE_SECRET=$TURNSTILE_SECRET"
             echo "ALLOWED_ORIGINS=http://localhost:5173"
+            # Lets the tests act as different networks. Never set in production.
+            echo "TRUST_FORWARDED_FOR=true"
           } > supabase/functions/.env
 
       - name: Start Supabase
@@ -70,6 +72,7 @@ jobs:
             --override-name mailpit.url=MAILPIT_URL \
             > supabase/functions/.env.test
           echo "TURNSTILE_TEST_TOKEN=XXXX.DUMMY.TOKEN.XXXX" >> supabase/functions/.env.test
+          cat supabase/functions/.env >> supabase/functions/.env.test
           cut -d= -f1 supabase/functions/.env.test
           deno task test:integration
 

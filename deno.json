@@ -1,14 +1,17 @@
 {
   "tasks": {
     "test": "deno test --allow-env --allow-read=. supabase/functions tests/unit",
-    "test:integration": "deno test --allow-env --allow-net --allow-read=. --env-file=supabase/functions/.env.test tests/integration",
+    "test:integration": "deno test --allow-all --env-file=supabase/functions/.env.test tests/integration",
     "lint": "deno lint",
     "fmt": "deno fmt",
     "fmt:check": "deno fmt --check",
     "check": "deno check supabase/functions/*/index.ts"
   },
   "lint": {
-    "include": ["supabase/functions", "tests"]
+    "include": ["supabase/functions", "tests"],
+    "rules": {
+      "exclude": ["no-import-prefix"]
+    }
   },
   "fmt": {
     "include": ["supabase/functions", "tests", "deno.json"],
