@@ -234,3 +234,16 @@ itest('only the reader can report a letter, once', async () => {
   const [row] = await sql`select held from private.letters where seq = 2`
   assertEquals(row!.held, true)
 })
+
+itest('the envelope image is public, fresh and shows the chain', async () => {
+  for (const theme of ['light', 'dark']) {
+    const res = await fetch(`${API}/functions/v1/envelope?theme=${theme}`)
+    assertEquals(res.status, 200)
+    assertEquals(res.headers.get('content-type'), 'image/svg+xml; charset=utf-8')
+    assert(res.headers.get('cache-control')?.includes('no-cache'))
+    const svg = await res.text()
+    assert(svg.startsWith('<svg'))
+    assert(svg.includes(`${await chainLength()} letters passed hand to hand`))
+    assert(!svg.includes('test chain'), 'no letter text in the image')
+  }
+})
