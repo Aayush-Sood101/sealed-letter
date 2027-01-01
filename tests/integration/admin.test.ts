@@ -5,6 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.121.0'
 import {
   API,
   call,
+  CAPTCHA,
   chainLength,
   itest,
   letterText,
@@ -42,7 +43,11 @@ itest('setup: an owner account and an empty chain', async () => {
   const client = createClient(API, PUBLISHABLE, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
-  const signedIn = await client.auth.signInWithPassword({ email, password })
+  const signedIn = await client.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: CAPTCHA },
+  })
   if (signedIn.error || !signedIn.data.session) throw signedIn.error
   owner = { token: signedIn.data.session.access_token, userId: created.data.user!.id, ip: nextIp() }
   await sql`insert into private.admins (user_id) values (${owner.userId})`
