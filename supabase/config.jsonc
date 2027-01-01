@@ -489,6 +489,23 @@
     "backend": "postgres"
   },
 
+  // The hosted project. Only what differs from local development is listed here.
+  "remotes": {
+    "production": {
+      "project_id": "idwckeqabwfoebvkqorn",
+      "auth": {
+        "site_url": "https://the-sealed-letter.vercel.app",
+        "additional_redirect_urls": ["https://the-sealed-letter.vercel.app/desk"],
+        "email": { "max_frequency": "1m0s" },
+        // Lets the owner add an authenticator app to their account.
+        "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
+      },
+      // Keep the hosted defaults for these.
+      "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
+      "storage": { "vector": { "enabled": false } }
+    }
+  },
+
   // Experimental features may be deprecated any time
   "experimental": {
     // Configures S3 bucket URL, eg. <bucket_name>.s3-<region>.amazonaws.com
