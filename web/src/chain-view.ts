@@ -7,6 +7,7 @@ export type PublicLink = Link & { opened_at: string | null; word_count: number; 
 
 const COLUMNS = 'seq,sealed_at,opened_at,word_count,status,content_digest,prev_hash,hash'
 const SHOWN = 160
+const REGISTER_ROWS = 8
 const links = new Map<number, PublicLink>()
 const listeners = new Set<(link: PublicLink) => void>()
 
@@ -57,6 +58,48 @@ function render() {
   list.replaceChildren(...items)
   if (all.length === 0) detail.textContent = 'No seals yet. The first letter is being written.'
   thread.scrollLeft = thread.scrollWidth
+  renderRegister(all)
+}
+
+const STATUS_WORD: Record<string, string> = { sealed: 'waiting', opened: 'opened', withdrawn: 'withdrawn' }
+
+// The register: the latest links as a ledger, newest first. Public columns only.
+function renderRegister(all: PublicLink[]) {
+  const body = $('#register')
+  const cell = (text: string, className = '') => {
+    const td = document.createElement('td')
+    td.textContent = text
+    if (className) td.className = className
+    return td
+  }
+  if (all.length === 0) {
+    const tr = document.createElement('tr')
+    tr.className = 'empty-row'
+    const td = cell('Nothing sealed yet.')
+    td.colSpan = 5
+    tr.append(td)
+    body.replaceChildren(tr)
+    return
+  }
+  body.replaceChildren(
+    ...all.slice(-REGISTER_ROWS).reverse().map((l) => {
+      const tr = document.createElement('tr')
+      tr.className = l.status
+      const seq = cell('')
+      const dot = document.createElement('span')
+      dot.className = 'reg-seal'
+      dot.style.setProperty('--wax', sealColor(l.hash))
+      seq.append(dot, `#${l.seq}`)
+      tr.append(
+        seq,
+        cell(shortDate(l.sealed_at)),
+        cell(STATUS_WORD[l.status] ?? l.status, 'reg-status'),
+        cell(String(l.word_count)),
+        cell(`${l.hash.slice(0, 12)}…`),
+      )
+      return tr
+    }),
+  )
 }
 
 export async function loadChain(): Promise<void> {

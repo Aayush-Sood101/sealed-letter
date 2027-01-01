@@ -26,11 +26,5 @@ export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-mo
 
 export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// A wax colour for a link, taken from its hash.
-export function sealColor(hash: string): string {
-  const n = parseInt(hash.slice(0, 6), 16) || 0
-  const hue = n % 360
-  const sat = 45 + ((n >> 9) % 20)
-  const light = 34 + ((n >> 14) % 10)
-  return `hsl(${hue} ${sat}% ${light}%)`
-}
+// A wax colour for a link, taken from its hash (shared with the README envelope).
+export { sealColor } from '../../supabase/functions/_shared/seal.ts'

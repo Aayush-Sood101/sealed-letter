@@ -32,6 +32,10 @@ test('two strangers pass letters along, and the chain grows live', async ({ brow
   const reveal = alice.getByRole('dialog', { name: 'A letter for you' })
   await expect(reveal).toBeVisible()
   await expect(alice.locator('#reveal-note')).toContainText('sealed as #2')
+  await expect(reveal.getByRole('link', { name: 'Find it on his profile' })).toHaveAttribute(
+    'href',
+    'https://github.com/Aayush-Sood101#a-letter-is-waiting-for-you',
+  )
   await reveal.getByRole('button', { name: 'Keep it' }).click()
   await expect(reveal).toBeHidden()
   await expect(alice.locator('#received')).toBeVisible()
@@ -39,8 +43,10 @@ test('two strangers pass letters along, and the chain grows live', async ({ brow
   await expect(alice.locator('#status')).toContainText('Your letter #2 is sealed')
   await expect(alice.getByRole('button', { name: 'Seal mine and open theirs' })).toBeDisabled()
 
-  // Bob's page hears about the new seal without reloading.
+  // Bob's page hears about the new seal without reloading, in the chain and in the register.
   await expect(bob.locator('#seals li')).toHaveCount(2)
+  await expect(bob.locator('#register tr').first()).toContainText('#2')
+  await expect(bob.locator('#register tr').first()).toContainText('waiting')
 
   // Bob writes and receives Alice's letter; Alice sees hers was opened.
   await bob.locator('#letter').fill(letter('Bob'))

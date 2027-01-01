@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^6.0.4",
-    "@fontsource-variable/inter": "^6.0.3",
+    "@fontsource-variable/newsreader": "^6.0.3",
+    "@fontsource/courier-prime": "^6.0.2",
     "@supabase/supabase-js": "^2.121.0"
   },
   "devDependencies": {

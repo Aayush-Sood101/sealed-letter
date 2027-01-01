@@ -5,60 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="A stranger left a letter for you. To open it, write one for someone you'll never meet." />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f6efe2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f1ede3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151410" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content="The Sealed Letter" />
     <meta property="og:description" content="A stranger left a letter for you. To open it, write one for someone you'll never meet." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%239d1c1f'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%236e1214' stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23c1351c'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23861f0e' stroke-width='3'/%3E%3C/svg%3E" />
     <title>The Sealed Letter</title>
   </head>
   <body>
     <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
       <defs>
-        <radialGradient id="wax-fill" cx="36%" cy="30%" r="78%">
-          <stop offset="0" style="stop-color: var(--wax-light)" />
-          <stop offset="0.55" style="stop-color: var(--wax)" />
-          <stop offset="1" style="stop-color: var(--wax-dark)" />
-        </radialGradient>
-        <clipPath id="seal-left" clipPathUnits="userSpaceOnUse"><path d="M0,0 L52,0 L47,18 L55,34 L46,52 L54,68 L48,84 L53,100 L0,100 Z" /></clipPath>
-        <clipPath id="seal-right" clipPathUnits="userSpaceOnUse"><path d="M52,0 L100,0 L100,100 L53,100 L48,84 L54,68 L46,52 L55,34 L47,18 L52,0 Z" /></clipPath>
         <symbol id="seal-shape" viewBox="0 0 100 100">
-          <path fill="url(#wax-fill)" d="M94.7,45.5 Q96.7,50.0 94.1,54.4 Q91.5,58.8 92.5,64.1 Q93.5,69.4 88.8,72.1 Q84.1,74.8 82.9,80.0 Q81.7,85.2 76.6,86.2 Q71.5,87.3 67.9,90.5 Q64.2,93.7 59.4,93.4 Q54.5,93.2 49.9,94.4 Q45.2,95.7 40.9,93.4 Q36.6,91.1 31.8,90.5 Q27.0,89.8 24.4,85.6 Q21.7,81.4 16.9,79.5 Q12.0,77.6 10.8,72.8 Q9.5,68.0 7.2,63.8 Q4.9,59.6 6.1,54.8 Q7.4,50.0 5.4,45.1 Q3.5,40.1 6.3,36.0 Q9.2,31.8 10.4,27.0 Q11.6,22.1 16.4,20.0 Q21.2,18.0 23.4,13.0 Q25.7,8.0 31.4,9.0 Q37.0,9.9 41.0,6.0 Q45.0,2.1 49.7,4.7 Q54.5,7.4 59.4,6.7 Q64.3,6.1 67.7,9.7 Q71.2,13.3 76.2,14.3 Q81.2,15.3 83.5,19.6 Q85.8,24.0 89.1,27.6 Q92.3,31.2 92.5,36.0 Q92.7,40.9 94.7,45.5Z" />
-          <circle cx="50" cy="50" r="31" fill="none" style="stroke: var(--wax-dark)" stroke-width="3.2" opacity="0.55" />
-          <circle cx="49" cy="49" r="31" fill="none" style="stroke: var(--wax-light)" stroke-width="1.2" opacity="0.45" />
-          <ellipse cx="36" cy="28" rx="13" ry="7" fill="#fff" opacity="0.14" transform="rotate(-24 36 28)" />
+          <path class="wax" d="M94.7,45.5 Q96.7,50.0 94.1,54.4 Q91.5,58.8 92.5,64.1 Q93.5,69.4 88.8,72.1 Q84.1,74.8 82.9,80.0 Q81.7,85.2 76.6,86.2 Q71.5,87.3 67.9,90.5 Q64.2,93.7 59.4,93.4 Q54.5,93.2 49.9,94.4 Q45.2,95.7 40.9,93.4 Q36.6,91.1 31.8,90.5 Q27.0,89.8 24.4,85.6 Q21.7,81.4 16.9,79.5 Q12.0,77.6 10.8,72.8 Q9.5,68.0 7.2,63.8 Q4.9,59.6 6.1,54.8 Q7.4,50.0 5.4,45.1 Q3.5,40.1 6.3,36.0 Q9.2,31.8 10.4,27.0 Q11.6,22.1 16.4,20.0 Q21.2,18.0 23.4,13.0 Q25.7,8.0 31.4,9.0 Q37.0,9.9 41.0,6.0 Q45.0,2.1 49.7,4.7 Q54.5,7.4 59.4,6.7 Q64.3,6.1 67.7,9.7 Q71.2,13.3 76.2,14.3 Q81.2,15.3 83.5,19.6 Q85.8,24.0 89.1,27.6 Q92.3,31.2 92.5,36.0 Q92.7,40.9 94.7,45.5Z" />
+          <circle class="ring" cx="50" cy="50" r="30" fill="none" stroke-width="3" />
         </symbol>
-        <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></symbol>
-        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></symbol>
-        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
-        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 6-10 7L2 6" /></symbol>
-        <symbol id="i-open" viewBox="0 0 24 24"><path d="M21.2 8.4 12 2 2.8 8.4A2 2 0 0 0 2 10v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-.8-1.6Z" /><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10" /></symbol>
-        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
-        <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1Z" /><path d="M4 22v-7" /></symbol>
-        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></symbol>
-        <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
-        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
-        <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" /></symbol>
-        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
-        <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
-        <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></symbol>
-        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></symbol>
-        <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></symbol>
       </defs>
     </svg>
 
     <a class="skip" href="#desk">Skip to writing</a>
 
-    <header class="top">
-      <div class="top-inner">
-        <a class="mark" href="/">
-          <svg class="mark-seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#seal-shape" /></svg>
+    <header class="masthead">
+      <div class="wrap masthead-row">
+        <a class="brand" href="/">
+          <svg class="brand-seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#seal-shape" /></svg>
           <span>The Sealed Letter</span>
         </a>
         <nav class="nav" aria-label="Sections">
-          <a href="#how">How it works</a>
-          <a href="#chain">The chain</a>
-          <a href="#privacy">Privacy</a>
+          <a href="/#how">How it works</a>
+          <a href="/#chain">The chain</a>
+          <a href="/#privacy">Privacy</a>
         </nav>
         <p class="presence" id="presence" aria-live="polite"></p>
       </div>
@@ -66,219 +41,232 @@
 
     <main>
       <div id="public-view">
-        <section class="hero" aria-labelledby="hero-title">
+        <section class="hero wrap" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <p class="eyebrow" id="eyebrow">A letter is waiting</p>
-            <h1 id="hero-title">A stranger left a letter for you.</h1>
+            <h1 id="hero-title">A stranger left <em>a letter</em> for you.</h1>
             <p class="lede">
               To open it, write one for someone you'll never meet. Theirs opens for you alone. Yours waits, sealed, for whoever comes next.
             </p>
-            <div class="hero-actions">
-              <a class="primary" href="#desk">Write yours to open it</a>
-              <a class="ghost" href="#how">How it works</a>
-            </div>
-            <dl class="stats">
-              <div><dt>Letters passed on</dt><dd id="stat-letters">–</dd></div>
-              <div><dt>Last sealed</dt><dd id="stat-last">–</dd></div>
-              <div><dt>Read by me</dt><dd id="stat-reads">–</dd></div>
-            </dl>
+            <p class="hero-actions">
+              <a class="button primary" href="#desk">Write yours to open it</a>
+              <a class="text-link" href="#how">How it works</a>
+            </p>
           </div>
 
-          <div class="hero-art">
+          <figure class="hero-art">
             <div class="envelope" id="envelope" aria-hidden="true">
-              <div class="env-back"></div>
-              <div class="env-paper"><i></i><i></i><i></i><i></i></div>
-              <div class="env-front"></div>
-              <div class="env-flap"></div>
-              <div class="env-seal">
-                <svg class="half left" viewBox="0 0 100 100"><g clip-path="url(#seal-left)"><use href="#seal-shape" /></g></svg>
-                <svg class="half right" viewBox="0 0 100 100"><g clip-path="url(#seal-right)"><use href="#seal-shape" /></g></svg>
-                <span class="seal-num" id="seal-num"></span>
+              <div class="env-body">
+                <div class="env-address">
+                  <span class="env-label">To</span>
+                  <span class="env-line">whoever writes next</span>
+                  <span class="env-line">c/o The Sealed Letter</span>
+                </div>
+                <div class="env-airmail">Par avion · By air mail</div>
               </div>
+              <div class="stamp">
+                <div class="stamp-face">
+                  <svg class="stamp-seal" viewBox="0 0 100 100"><use href="#seal-shape" /></svg>
+                  <span class="stamp-num" id="seal-num"></span>
+                  <span class="stamp-caption">Sealed letter</span>
+                </div>
+              </div>
+              <svg class="postmark" viewBox="0 0 260 120">
+                <g class="postmark-waves" fill="none" stroke-width="2.4">
+                  <path d="M0 34 q 12 -8 24 0 t 24 0 t 24 0 t 24 0 t 24 0" />
+                  <path d="M0 48 q 12 -8 24 0 t 24 0 t 24 0 t 24 0 t 24 0" />
+                  <path d="M0 62 q 12 -8 24 0 t 24 0 t 24 0 t 24 0 t 24 0" />
+                  <path d="M0 76 q 12 -8 24 0 t 24 0 t 24 0 t 24 0 t 24 0" />
+                  <path d="M0 90 q 12 -8 24 0 t 24 0 t 24 0 t 24 0 t 24 0" />
+                </g>
+                <circle cx="196" cy="60" r="50" fill="none" stroke-width="3" />
+                <circle cx="196" cy="60" r="38" fill="none" stroke-width="1.4" />
+                <path id="pm-top" d="M152 60 a44 44 0 0 1 88 0" fill="none" stroke="none" />
+                <path id="pm-bottom" d="M148 60 a48 48 0 0 0 96 0" fill="none" stroke="none" />
+                <text class="pm-arc"><textPath href="#pm-top" startOffset="50%" text-anchor="middle">SEALED LETTER</textPath></text>
+                <text class="pm-arc"><textPath href="#pm-bottom" startOffset="50%" text-anchor="middle">HAND TO HAND</textPath></text>
+                <text class="pm-date" id="postmark-date" x="196" y="58" text-anchor="middle"></text>
+                <text class="pm-date" id="postmark-year" x="196" y="76" text-anchor="middle"></text>
+              </svg>
             </div>
-            <p class="count" id="count">&nbsp;</p>
-          </div>
+            <figcaption class="fig"><span class="fig-label">Fig. 1</span> <span id="count">&nbsp;</span></figcaption>
+          </figure>
         </section>
 
-        <section class="how" id="how" aria-labelledby="how-title">
-          <h2 id="how-title" class="visually-hidden">How it works</h2>
+        <div class="wrap">
+          <dl class="ledger-strip">
+            <div class="strip-lead"><dt class="visually-hidden">Now</dt><dd id="eyebrow">A letter is waiting</dd></div>
+            <div><dt>Letters passed on</dt><dd id="stat-letters">–</dd></div>
+            <div><dt>Last sealed</dt><dd id="stat-last">–</dd></div>
+            <div><dt>Read by the owner</dt><dd id="stat-reads">–</dd></div>
+          </dl>
+        </div>
+
+        <section class="how wrap" id="how" aria-labelledby="how-title">
+          <header class="section-head">
+            <p class="section-num">01</p>
+            <h2 id="how-title">How it works</h2>
+          </header>
           <ol class="steps">
             <li>
-              <span class="step-icon"><svg><use href="#i-pen" /></svg></span>
-              <h3><span class="step-num">1</span> Write to a stranger</h3>
-              <p>Advice, a confession, a question you've never dared to ask. Between 80 and 1,200 characters.</p>
+              <span class="step-num" aria-hidden="true">i.</span>
+              <h3>Write to a stranger</h3>
+              <p>Advice, a confession, a question you've never dared to ask. Between 80 and 1,200 characters, with no names or contact details.</p>
             </li>
             <li>
-              <span class="step-icon"><svg><use href="#i-shield" /></svg></span>
-              <h3><span class="step-num">2</span> It's checked and sealed</h3>
-              <p>Checked for abuse and personal details, then encrypted. Only one person will ever be shown it.</p>
+              <span class="step-num" aria-hidden="true">ii.</span>
+              <h3>It's checked and sealed</h3>
+              <p>It's checked for abuse and personal details, then encrypted. Only one person will ever be shown it.</p>
             </li>
             <li>
-              <span class="step-icon"><svg><use href="#i-open" /></svg></span>
-              <h3><span class="step-num">3</span> Theirs opens for you</h3>
-              <p>You receive the letter the last visitor left. Yours waits for the next one. Nobody else sees either.</p>
+              <span class="step-num" aria-hidden="true">iii.</span>
+              <h3>Theirs opens for you</h3>
+              <p>You receive the letter the last visitor left, and yours waits for the next one. Nobody else sees either.</p>
             </li>
           </ol>
         </section>
 
-        <section class="status" id="status" aria-live="polite" hidden></section>
+        <div class="wrap">
+          <section class="status" id="status" aria-live="polite" hidden></section>
+        </div>
 
-        <section class="desk" id="desk" aria-labelledby="desk-title">
-          <div class="section-head">
-            <p class="eyebrow">Your turn</p>
+        <section class="desk wrap" id="desk" aria-labelledby="desk-title">
+          <header class="section-head">
+            <p class="section-num">02</p>
             <h2 id="desk-title">Write your letter</h2>
-            <p class="prompt" id="prompt">What would you tell a stranger if you only had one chance?</p>
-          </div>
+          </header>
 
-          <div class="nudges" role="group" aria-label="Ideas to start from">
-            <span class="nudges-label">Need a nudge?</span>
-            <button type="button" class="chip" data-prompt="Write about something you wish you'd known at eighteen.">What I wish I'd known at 18</button>
-            <button type="button" class="chip" data-prompt="Write about a small thing that got you through a hard week.">What got me through</button>
-            <button type="button" class="chip" data-prompt="Ask the question you've never dared to ask anyone.">A question I've never asked</button>
-            <button type="button" class="chip" data-prompt="Write about what your first job, or your first failure, taught you.">What my first job taught me</button>
-            <button type="button" class="chip" data-prompt="Write to someone who is about to start over.">To someone starting over</button>
-          </div>
-
-          <form id="letter-form" novalidate>
-            <div class="sheet">
-              <div class="sheet-head" aria-hidden="true">
-                <span>To someone I'll never meet</span>
-                <span id="sheet-date"></span>
+          <div class="desk-grid">
+            <aside class="desk-side">
+              <p class="prompt" id="prompt">What would you tell a stranger if you only had one chance?</p>
+              <div class="nudges" role="group" aria-labelledby="nudges-label">
+                <p class="kicker" id="nudges-label">Stuck? Start from one of these</p>
+                <ol>
+                  <li><button type="button" class="chip" data-prompt="Write about something you wish you'd known at eighteen.">What I wish I'd known at 18</button></li>
+                  <li><button type="button" class="chip" data-prompt="Write about a small thing that got you through a hard week.">What got me through</button></li>
+                  <li><button type="button" class="chip" data-prompt="Ask the question you've never dared to ask anyone.">A question I've never asked</button></li>
+                  <li><button type="button" class="chip" data-prompt="Write about what your first job, or your first failure, taught you.">What my first job taught me</button></li>
+                  <li><button type="button" class="chip" data-prompt="Write to someone who is about to start over.">To someone starting over</button></li>
+                </ol>
               </div>
-              <label for="letter" class="visually-hidden">Your letter to a stranger</label>
-              <textarea id="letter" rows="11" maxlength="1400" placeholder="Dear stranger," spellcheck="true" aria-describedby="chars notice-title"></textarea>
-            </div>
-            <div class="meta">
-              <div class="meter" aria-hidden="true"><span id="meter-fill"></span><span class="meter-min"></span></div>
-              <span id="chars" aria-live="polite"></span>
-            </div>
-
-            <div class="notice">
-              <span class="notice-icon"><svg><use href="#i-lock" /></svg></span>
-              <div>
-                <p class="notice-title" id="notice-title">Before you send</p>
+              <div class="notice">
+                <p class="kicker" id="notice-title">Before you send</p>
                 <ul id="notice"></ul>
               </div>
-            </div>
+            </aside>
 
-            <p class="form-error" id="form-error" role="alert" hidden></p>
-            <p class="helpline" id="helpline" role="note" hidden></p>
+            <form id="letter-form" class="desk-form" novalidate>
+              <div class="sheet">
+                <div class="sheet-head" aria-hidden="true">
+                  <p><span>To</span> someone I'll never meet</p>
+                  <p><span>Date</span> <b id="sheet-date"></b></p>
+                </div>
+                <label for="letter" class="visually-hidden">Your letter to a stranger</label>
+                <textarea id="letter" rows="12" maxlength="1400" placeholder="Dear stranger," spellcheck="true" aria-describedby="chars notice-title"></textarea>
+              </div>
 
-            <div class="send-row">
-              <button type="submit" id="send" class="primary seal-button">
-                <svg class="btn-seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#seal-shape" /></svg>
-                <span class="label">Seal mine and open theirs</span>
-              </button>
-              <p class="send-note" id="send-note">Your draft is saved on this device until you send it.</p>
-            </div>
-            <div id="captcha" class="turnstile"></div>
-          </form>
+              <div class="meta">
+                <div class="meter" aria-hidden="true"><span id="meter-fill"></span><span class="meter-min"></span></div>
+                <span id="chars" aria-live="polite"></span>
+              </div>
+
+              <p class="form-error" id="form-error" role="alert" hidden></p>
+              <p class="helpline" id="helpline" role="note" hidden></p>
+
+              <div class="send-row">
+                <button type="submit" id="send" class="button primary seal-button">
+                  <svg class="btn-seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#seal-shape" /></svg>
+                  <span class="label">Seal mine and open theirs</span>
+                </button>
+                <p class="send-note" id="send-note">Your draft is saved on this device until you send it.</p>
+              </div>
+              <div id="captcha" class="turnstile"></div>
+            </form>
+          </div>
         </section>
 
-        <section class="received" id="received" aria-labelledby="received-title" hidden>
-          <div class="section-head">
-            <p class="eyebrow">Opened by you</p>
+        <section class="received wrap" id="received" aria-labelledby="received-title" hidden>
+          <header class="section-head">
+            <p class="section-num">Yours</p>
             <h2 id="received-title">Letters left for you</h2>
             <p class="sub">They opened for you alone and live only on this device. The server's copy is deleted 30 days after it's opened.</p>
-          </div>
+          </header>
           <div id="letters"></div>
         </section>
 
-        <section class="chain" id="chain" aria-labelledby="chain-title">
-          <div class="section-head">
-            <p class="eyebrow">Hand to hand</p>
+        <section class="chain wrap" id="chain" aria-labelledby="chain-title">
+          <header class="section-head">
+            <p class="section-num">03</p>
             <h2 id="chain-title">The chain</h2>
             <p class="sub">
-              One seal for every letter, back to the first. Each seal's colour comes from its hash, and each hash covers the one before it, so no letter can be slipped in or taken out unnoticed.
+              One seal for every letter, back to the first. A seal's colour comes from its hash, and each hash covers the one before it, so no letter can be slipped in or taken out unnoticed.
             </p>
-          </div>
+          </header>
           <div class="thread" id="thread" tabindex="0" aria-label="The chain of seals, scrollable">
             <ol class="seals" id="seals" aria-label="Letters in the chain, oldest first"></ol>
           </div>
           <p class="seal-detail" id="seal-detail" aria-live="polite">Hover or tap a seal to see its letter's details.</p>
+
+          <div class="register-wrap">
+            <table class="register">
+              <caption class="kicker">The register, latest first</caption>
+              <thead>
+                <tr><th scope="col">No.</th><th scope="col">Sealed</th><th scope="col">Status</th><th scope="col">Words</th><th scope="col">Hash</th></tr>
+              </thead>
+              <tbody id="register"></tbody>
+            </table>
+          </div>
+
           <div class="verify-row">
-            <button type="button" id="verify" class="ghost small"><svg class="icon"><use href="#i-link" /></svg>Check the whole chain</button>
+            <button type="button" id="verify" class="button">Check the whole chain</button>
             <span id="verify-result" role="status"></span>
           </div>
         </section>
 
-        <section class="privacy" id="privacy" aria-labelledby="privacy-title">
-          <div class="section-head">
-            <p class="eyebrow">Privacy</p>
+        <section class="privacy wrap" id="privacy" aria-labelledby="privacy-title">
+          <header class="section-head">
+            <p class="section-num">04</p>
             <h2 id="privacy-title">What happens to your letter</h2>
-          </div>
+          </header>
 
           <ol class="lifecycle">
-            <li>
-              <span class="life-icon"><svg><use href="#i-pen" /></svg></span>
-              <h3>Written</h3>
-              <p>Your draft stays in this browser. Nothing is sent until you press seal.</p>
-            </li>
-            <li>
-              <span class="life-icon"><svg><use href="#i-shield" /></svg></span>
-              <h3>Checked</h3>
-              <p>Patterns catch contact details and IDs. Google's Gemini checks for abuse. If it's sent back, nothing is stored.</p>
-            </li>
-            <li>
-              <span class="life-icon"><svg><use href="#i-lock" /></svg></span>
-              <h3>Sealed</h3>
-              <p>Encrypted with AES-256-GCM. The database holds only ciphertext; the key lives elsewhere.</p>
-            </li>
-            <li>
-              <span class="life-icon"><svg><use href="#i-open" /></svg></span>
-              <h3>Opened once</h3>
-              <p>Decrypted for the next writer alone, and kept in their browser.</p>
-            </li>
-            <li>
-              <span class="life-icon"><svg><use href="#i-clock" /></svg></span>
-              <h3>Deleted</h3>
-              <p>30 days after it's opened, its text and its writer's session are erased. Its seal stays in the chain.</p>
-            </li>
+            <li><h3>Written</h3><p>Your draft stays in this browser. Nothing is sent until you press seal.</p></li>
+            <li><h3>Checked</h3><p>Patterns catch contact details and ID numbers, and Google's Gemini checks for abuse. If it's sent back, nothing is stored.</p></li>
+            <li><h3>Sealed</h3><p>It's encrypted with AES-256-GCM. The database holds only ciphertext, and the key is kept outside it.</p></li>
+            <li><h3>Opened once</h3><p>It's decrypted for the next writer alone, and kept in their browser.</p></li>
+            <li><h3>Deleted</h3><p>30 days after it's opened, its text and its writer's session are erased. Its seal stays in the chain.</p></li>
           </ol>
 
           <h3 class="who-title">Who can read a letter</h3>
-          <ul class="who">
-            <li class="yes">
-              <svg class="icon"><use href="#i-user" /></svg>
-              <div><strong>The next writer</strong><span>Yes, once. It's shown to them and stored on their device.</span></div>
-            </li>
-            <li class="no">
-              <svg class="icon"><use href="#i-users" /></svg>
-              <div><strong>Other visitors</strong><span>No. They see a seal, a date and a word count.</span></div>
-            </li>
-            <li class="maybe">
-              <svg class="icon"><use href="#i-flag" /></svg>
-              <div><strong>Me, the owner</strong><span>Only after its reader reports it. Every read is counted publicly: <b id="who-reads">0</b> so far.</span></div>
-            </li>
-            <li class="maybe">
-              <svg class="icon"><use href="#i-eye" /></svg>
-              <div><strong>Google's Gemini</strong><span>Reads it once to screen it. On the free plan Google may keep it and have people review it.</span></div>
-            </li>
-            <li class="no">
-              <svg class="icon"><use href="#i-database" /></svg>
-              <div><strong>Anyone with the database</strong><span>No. It holds ciphertext only. The key is kept in the server functions.</span></div>
-            </li>
-          </ul>
+          <table class="who">
+            <thead><tr><th scope="col">Who</th><th scope="col">Can they read it?</th><th scope="col">Why</th></tr></thead>
+            <tbody>
+              <tr class="yes"><th scope="row">The next writer</th><td><span class="mark">Yes, once</span></td><td>It's shown to them and kept on their device.</td></tr>
+              <tr class="no"><th scope="row">Other visitors</th><td><span class="mark">No</span></td><td>They see a seal, a date and a word count.</td></tr>
+              <tr class="maybe"><th scope="row">Me, the owner</th><td><span class="mark">Only if reported</span></td><td>Only after its reader reports it. Every read is counted in public: <b id="who-reads">0</b> so far.</td></tr>
+              <tr class="maybe"><th scope="row">Google's Gemini</th><td><span class="mark">Once, to screen it</span></td><td>On the free plan Google may keep it and have people review it.</td></tr>
+              <tr class="no"><th scope="row">Anyone with the database</th><td><span class="mark">No</span></td><td>It holds ciphertext only. The key is kept in the server functions.</td></tr>
+            </tbody>
+          </table>
 
           <p class="reads" id="reads">&nbsp;</p>
           <p class="fine">
             You never sign up: sending creates an anonymous session on this device. Your IP address isn't stored, only a keyed hash of it, for rate limits.
-            <a href="https://github.com/Aayush-Sood101/sealed-letter#privacy">Read the full privacy design</a>.
+            <a href="https://github.com/Aayush-Sood101/sealed-letter#privacy-model">Read the full privacy design</a>.
           </p>
         </section>
       </div>
 
       <div id="owner-view" hidden>
-        <section class="owner" aria-labelledby="owner-title">
-          <div class="section-head">
-            <p class="eyebrow">Owner</p>
+        <section class="owner wrap" aria-labelledby="owner-title">
+          <header class="section-head">
+            <p class="section-num">Owner</p>
             <h1 id="owner-title">The owner's desk</h1>
             <p class="sub">From here I can read a letter only if its reader reported it. Every read is logged and counted on the public page.</p>
-          </div>
+          </header>
           <form id="owner-signin" class="card" novalidate hidden>
-            <label for="owner-email">Email</label>
+            <label for="owner-email" class="kicker">Email</label>
             <input id="owner-email" type="email" autocomplete="email" required />
-            <button type="submit" class="primary">Send me a sign-in link</button>
+            <button type="submit" class="button primary">Send me a sign-in link</button>
             <div id="owner-captcha" class="turnstile"></div>
           </form>
           <p id="owner-message" role="status"></p>
@@ -295,7 +283,7 @@
               <p class="sub">It's screened like every other letter, and it becomes the first link in the chain.</p>
               <label for="owner-seed-text" class="visually-hidden">Letter #1</label>
               <div class="sheet"><textarea id="owner-seed-text" rows="9" maxlength="1400" placeholder="Dear stranger,"></textarea></div>
-              <button type="submit" class="primary">Seal letter #1</button>
+              <button type="submit" class="button primary">Seal letter #1</button>
             </form>
             <h2 class="owner-h">Reports</h2>
             <div id="owner-reports"></div>
@@ -304,32 +292,38 @@
       </div>
     </main>
 
-    <footer class="foot">
-      <div class="foot-inner">
-        <p>
-          <svg class="mark-seal small" viewBox="0 0 100 100" aria-hidden="true"><use href="#seal-shape" /></svg>
-          The Sealed Letter, by <a href="https://github.com/Aayush-Sood101">Aayush Sood</a>
+    <footer class="colophon">
+      <div class="wrap colophon-grid">
+        <p class="colophon-brand">
+          <svg class="brand-seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#seal-shape" /></svg>
+          The Sealed Letter
         </p>
-        <p>
-          <a href="https://github.com/Aayush-Sood101/sealed-letter"><svg class="icon"><use href="#i-github" /></svg>Source code</a>
-          <a href="https://github.com/Aayush-Sood101/sealed-letter#privacy">Privacy design</a>
-        </p>
+        <p>Made by <a href="https://github.com/Aayush-Sood101">Aayush Sood</a>. The code is <a href="https://github.com/Aayush-Sood101/sealed-letter">open source</a>, and so is the <a href="https://github.com/Aayush-Sood101/sealed-letter#privacy-model">privacy design</a>.</p>
+        <p class="colophon-type">Set in Newsreader and Courier Prime.</p>
       </div>
     </footer>
 
     <dialog id="reveal" aria-labelledby="reveal-title">
       <div class="reveal-inner">
-        <p class="eyebrow" id="reveal-eyebrow">Opened just now</p>
+        <p class="kicker reveal-eyebrow" id="reveal-eyebrow">Opened just now</p>
         <h2 id="reveal-title">A letter for you</h2>
         <article class="letter reveal-letter">
+          <svg class="reveal-postmark" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="none" stroke-width="3" />
+            <circle cx="60" cy="60" r="42" fill="none" stroke-width="1.4" />
+            <text x="60" y="50" text-anchor="middle">OPENED</text>
+            <text x="60" y="69" text-anchor="middle" id="reveal-stamp-date"></text>
+            <text x="60" y="87" text-anchor="middle" id="reveal-stamp-year"></text>
+          </svg>
           <p class="letter-meta" id="reveal-meta"></p>
           <div class="letter-text" id="reveal-text"></div>
           <p class="letter-sign">— a stranger</p>
         </article>
-        <p class="sub" id="reveal-note">It opened for you alone. Yours is now sealed, waiting for the next visitor.</p>
+        <p class="reveal-note" id="reveal-note">It opened for you alone. Yours is now sealed, waiting for the next visitor.</p>
         <div class="reveal-actions">
-          <button type="button" class="primary" id="reveal-keep">Keep it</button>
-          <button type="button" class="ghost" id="reveal-save"><svg class="icon"><use href="#i-download" /></svg>Save as image</button>
+          <button type="button" class="button primary" id="reveal-keep">Keep it</button>
+          <button type="button" class="button" id="reveal-save">Save as image</button>
+          <a class="text-link" id="reveal-profile" href="https://github.com/Aayush-Sood101#a-letter-is-waiting-for-you">Find it on his profile</a>
         </div>
       </div>
     </dialog>
@@ -340,17 +334,17 @@
         <div class="letter-text"></div>
         <p class="letter-sign">— a stranger</p>
         <div class="letter-actions">
-          <button type="button" class="ghost small save"><svg class="icon"><use href="#i-download" /></svg>Save as image</button>
+          <button type="button" class="ghost small save">Save as image</button>
           <button type="button" class="ghost small forget">Forget it on this device</button>
-          <button type="button" class="ghost small report-open"><svg class="icon"><use href="#i-flag" /></svg>Report this letter</button>
+          <button type="button" class="ghost small report-open">Report this letter</button>
         </div>
         <form class="report-form" hidden>
-          <label>What was wrong with it?
+          <label><span class="kicker">What was wrong with it?</span>
             <textarea rows="3" maxlength="500" required></textarea>
           </label>
           <p class="sub">Reporting keeps the letter from being deleted until I've looked at it. It's the only way I can read it, and the read is counted on this page.</p>
           <div class="letter-actions">
-            <button type="submit" class="primary small">Send report</button>
+            <button type="submit" class="button primary small">Send report</button>
             <button type="button" class="ghost small report-cancel">Cancel</button>
           </div>
         </form>

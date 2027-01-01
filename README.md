@@ -15,7 +15,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.jpg">
-  <img src="docs/hero-light.jpg" alt="The Sealed Letter home page: a cream envelope closed with a red wax seal, under the heading 'A stranger left a letter for you.'" width="100%">
+  <img src="docs/hero-light.jpg" alt="The Sealed Letter home page: the heading 'A stranger left a letter for you.' beside an air-mail envelope with a red stamp and a postmark" width="100%">
 </picture>
 
 <sub>Screenshots from a local preview with sample letters.</sub>
@@ -57,7 +57,7 @@ At any moment exactly one letter is sealed: the newest one. Every new letter ope
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/reveal-dark.jpg">
-  <img src="docs/reveal-light.jpg" alt="A letter opening in a dialog titled 'A letter for you', signed 'a stranger', with Keep it and Save as image buttons" width="100%">
+  <img src="docs/reveal-light.jpg" alt="A typed letter opening in a dialog titled 'A letter for you', with an OPENED postmark, signed 'a stranger', and Keep it, Save as image and Find it on his profile buttons" width="100%">
 </picture>
 
 ## Architecture
@@ -118,7 +118,7 @@ flowchart TB
   fLetter -->|ciphertext| private
   fReport --> private
   fAdmin -->|logged read| private
-  fEnvelope -->|counts| chain
+  fEnvelope -->|counts, latest seals| chain
   cron -->|deletes| private
   fLetter --> turnstile
   fLetter -->|letter text| gemini
@@ -371,7 +371,7 @@ flowchart LR
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/chain-dark.jpg">
-  <img src="docs/chain-light.jpg" alt="The chain shown as a row of coloured wax seals, one per letter, with a 'Check the whole chain' button" width="100%">
+  <img src="docs/chain-light.jpg" alt="The chain as a row of coloured seals, one per letter, above a register of the latest letters with their numbers, dates, statuses, word counts and hashes" width="100%">
 </picture>
 
 ### Verify it yourself
@@ -428,7 +428,7 @@ The client IP comes from Cloudflare's `cf-connecting-ip` header. `X-Forwarded-Fo
 
 ## The envelope on my GitHub profile
 
-The [`envelope`](supabase/functions/envelope/index.ts) function draws a live SVG from public numbers only: the waiting letter's number, how many letters have been passed on, and when the last one was opened. It's served with `no-cache`, so GitHub's image proxy fetches a fresh copy.
+The [`envelope`](supabase/functions/envelope/index.ts) function draws a live SVG from public chain data only: the waiting letter's number, how many letters have been passed on, when the last one was sealed, and a row of the latest 20 seals. Each seal's colour comes from its hash through [the same function](supabase/functions/_shared/seal.ts) the page uses, so after writing a letter you can find your seal on the profile in the colour you saw on the desk. No letter text is involved. It's served with `no-cache`, and GitHub's image proxy fetches a fresh copy on every page view.
 
 <a href="https://the-sealed-letter.vercel.app">
   <picture>
@@ -455,9 +455,9 @@ supabase/
     letter/               GET config, POST the swap
     report/               the reader reports a letter
     admin/                the owner's tools
-    envelope/             live SVG for the profile README
+    envelope/             live SVG for the profile README, with the latest seals
     _shared/              validation, personal-detail patterns, crypto, chain, IP hashing,
-                          screening, captcha, notice text, HTTP and CORS, SVG
+                          screening, captcha, notice text, HTTP and CORS, SVG, seal colours
   tests/                  pgTAP: access rules, chain, reports, housekeeping
   config.jsonc            local stack, plus production overrides for `config push`
 tests/

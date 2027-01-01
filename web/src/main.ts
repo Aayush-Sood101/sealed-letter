@@ -20,6 +20,15 @@ import { turnstileToken } from './turnstile'
 import { $, charCount, prefersReducedMotion, shortDate, sleep, timeAgo } from './util'
 
 const SEND_LABEL = 'Seal mine and open theirs'
+// The letter section of the owner's GitHub profile README, where every seal shows up.
+const PROFILE_URL = 'https://github.com/Aayush-Sood101#a-letter-is-waiting-for-you'
+// A postmark's two lines: "1 JAN" and "2027".
+function stampDate(iso: string | null | undefined): [string, string] {
+  if (!iso) return ['', '']
+  const date = new Date(iso)
+  const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(date)
+  return [dayMonth.toUpperCase(), String(date.getFullYear())]
+}
 const IDLE_NOTE = 'Your draft is saved on this device until you send it.'
 let config: Config | null = null
 let configFailed = false
@@ -63,7 +72,10 @@ function renderStatus() {
   const envelope = $('#envelope')
   envelope.classList.toggle('empty', !config?.head)
   envelope.classList.toggle('resting', Boolean(config?.paused))
-  $('#seal-num').textContent = config?.head ? `#${config.head.seq}` : ''
+  $('#seal-num').textContent = config?.head ? `No. ${config.head.seq}` : ''
+  const [pmDay, pmYear] = stampDate(config?.head?.sealedAt)
+  $('#postmark-date').textContent = pmDay
+  $('#postmark-year').textContent = pmYear
 
   const lines: string[] = []
   let canWrite = true
@@ -319,18 +331,22 @@ function fillLetterText(el: HTMLElement, text: string, stagger: boolean) {
 
 function openReveal(letter: Kept | null, receivedSeq: number, yourSeq: number) {
   revealed = letter
+  const note = `Yours is sealed as #${yourSeq}, waiting for the next visitor. Its seal is on Aayush's GitHub profile now.`
+  const [openedDay, openedYear] = stampDate(new Date().toISOString())
+  $('#reveal-stamp-date').textContent = openedDay
+  $('#reveal-stamp-year').textContent = openedYear
   if (letter) {
     $('#reveal-eyebrow').textContent = 'Opened just now, for you alone'
     $('#reveal-title').textContent = 'A letter for you'
     $('#reveal-meta').textContent = `Letter #${letter.seq} · sealed ${shortDate(letter.sealedAt)}`
     fillLetterText($('#reveal-text'), letter.text, !prefersReducedMotion())
-    $('#reveal-note').textContent = `Your letter is sealed as #${yourSeq}, waiting for the next visitor.`
+    $('#reveal-note').textContent = note
   } else {
     $('#reveal-eyebrow').textContent = 'Opened just now'
     $('#reveal-title').textContent = 'This one was withdrawn'
     $('#reveal-meta').textContent = `Letter #${receivedSeq}`
     fillLetterText($('#reveal-text'), 'Its reader reported it before you arrived, so its words were removed.', false)
-    $('#reveal-note').textContent = `Your letter is sealed as #${yourSeq}, waiting for the next visitor.`
+    $('#reveal-note').textContent = note
   }
   $<HTMLButtonElement>('#reveal-save').hidden = !letter
   if (typeof reveal.showModal === 'function') reveal.showModal()
@@ -341,6 +357,7 @@ $('#reveal-keep').addEventListener('click', () => {
   reveal.close()
   $('#received').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
 })
+$<HTMLAnchorElement>('#reveal-profile').href = PROFILE_URL
 $('#reveal-save').addEventListener('click', () => {
   if (revealed) void saveLetterImage(revealed)
 })
