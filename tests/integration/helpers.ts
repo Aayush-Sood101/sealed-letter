@@ -15,12 +15,6 @@ export function itest(name: string, fn: () => Promise<void>) {
   Deno.test({ name, fn, sanitizeOps: false, sanitizeResources: false })
 }
 
-export function closeAll() {
-  itest('close database connections', async () => {
-    await sql.end({ timeout: 5 })
-  })
-}
-
 export async function resetChain() {
   await sql`
     truncate public.chain_links, private.letters, private.reports, private.admin_reads,

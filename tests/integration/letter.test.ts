@@ -4,7 +4,6 @@ import {
   API,
   call,
   chainLength,
-  closeAll,
   itest,
   letterText,
   nextIp,
@@ -235,5 +234,3 @@ itest('only the reader can report a letter, once', async () => {
   const [row] = await sql`select held from private.letters where seq = 2`
   assertEquals(row!.held, true)
 })
-
-closeAll()
