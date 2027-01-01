@@ -58,8 +58,10 @@ itest('short letters and personal details are sent back before anything else', a
   assertEquals(phone.body.rule, 'phone')
 })
 
-itest('a bad captcha is refused', async () => {
-  const res = await write(a, letterText('captcha'), 'not-a-real-turnstile-token')
+// Cloudflare's always-pass test secret accepts any token, so a rejected token is covered by
+// tests/unit/turnstile.test.ts; here the token is simply missing.
+itest('a missing captcha is refused', async () => {
+  const res = await write(a, letterText('captcha'), '')
   assertEquals(res.status, 403)
   assertEquals(res.body.error, 'captcha_failed')
 })
