@@ -18,8 +18,10 @@ let loading: Promise<Api> | null = null
 
 function load(): Promise<Api> {
   loading ??= new Promise<Api>((resolve, reject) => {
-    if (window.turnstile) return resolve(window.turnstile)
-    window.__onTurnstileLoad = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile')))
+    // Check for the API itself: an element with id="turnstile" would also appear as window.turnstile.
+    const ready = () => typeof window.turnstile?.render === 'function'
+    if (ready()) return resolve(window.turnstile!)
+    window.__onTurnstileLoad = () => (ready() ? resolve(window.turnstile!) : reject(new Error('turnstile')))
     const script = document.createElement('script')
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__onTurnstileLoad'
     script.async = true

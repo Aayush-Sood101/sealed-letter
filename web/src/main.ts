@@ -181,7 +181,7 @@ function clearError() {
 async function ensureSession() {
   const { data } = await supabase.auth.getSession()
   if (data.session) return
-  const captchaToken = await turnstileToken($('#turnstile'))
+  const captchaToken = await turnstileToken($('#captcha'))
   const { error } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
   if (error) throw new ApiError(error.status ?? 0, 'sign_in_failed', "Couldn't start a session. Please try again.")
 }
@@ -202,7 +202,7 @@ form.addEventListener('submit', async (event) => {
   form.setAttribute('aria-busy', 'true')
   try {
     await ensureSession()
-    const sent = await sendLetter(text, await turnstileToken($('#turnstile')))
+    const sent = await sendLetter(text, await turnstileToken($('#captcha')))
     clearDraft()
     textarea.value = ''
     rememberWrote(sent.yours.seq)
@@ -230,7 +230,13 @@ form.addEventListener('submit', async (event) => {
       )
       if (['own_letter', 'limit_writer', 'paused', 'chain_empty'].includes(err.code)) await refreshConfig()
     } else {
-      showError("Couldn't confirm you're a person. Please try again.")
+      // Error name and message only; never the letter.
+      console.warn('send failed:', (err as Error)?.name, (err as Error)?.message)
+      showError(
+        (err as Error)?.message === 'turnstile'
+          ? "Couldn't confirm you're a person. Please try again."
+          : 'Something went wrong on this page. Please try again.',
+      )
     }
   } finally {
     form.removeAttribute('aria-busy')

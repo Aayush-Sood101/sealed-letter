@@ -46,7 +46,7 @@ function showSignIn() {
     if (!email) return
     message('Sending…')
     try {
-      const captchaToken = await turnstileToken($('#owner-turnstile'))
+      const captchaToken = await turnstileToken($('#owner-captcha'))
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: { emailRedirectTo: `${location.origin}/desk`, shouldCreateUser: false, captchaToken },
