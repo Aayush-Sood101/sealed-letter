@@ -76,6 +76,36 @@ jobs:
           cut -d= -f1 supabase/functions/.env.test
           deno task test:integration
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Browser tests (Playwright)
+        working-directory: web
+        run: |
+          env_value() { grep "^$1=" ../supabase/functions/.env.test | head -1 | cut -d= -f2- | sed 's/^"//; s/"$//'; }
+          export VITE_SUPABASE_URL="$(env_value SUPABASE_URL)"
+          export VITE_SUPABASE_PUBLISHABLE_KEY="$(env_value SUPABASE_PUBLISHABLE_KEY)"
+          export VITE_TURNSTILE_SITE_KEY="1x00000000000000000000AA"
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          export E2E_FIRST_LETTER="$(cd .. && deno run -A --env-file=supabase/functions/.env.test tests/e2e/seed.ts)"
+          npx playwright test
+
+      - name: Keep browser test screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright
+          path: |
+            web/test-results
+            web/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Function logs on failure
         if: failure()
         run: docker logs "$(docker ps --filter name=edge_runtime --format '{{.Names}}' | head -1)" 2>&1 | tail -200 || true

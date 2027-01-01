@@ -3,12 +3,158 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="A stranger left a letter for you. To open it, write one for the next visitor." />
+    <meta name="description" content="A stranger left a letter for you. To open it, write one for someone you'll never meet." />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbf7ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="The Sealed Letter" />
+    <meta property="og:description" content="A stranger left a letter for you. To open it, write one for someone you'll never meet." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%239d1c1f'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%236e1214' stroke-width='3'/%3E%3C/svg%3E" />
     <title>The Sealed Letter</title>
   </head>
   <body>
-    <main id="app"></main>
+    <a class="skip" href="#desk">Skip to writing</a>
+    <header class="top">
+      <a class="mark" href="/">The Sealed Letter</a>
+      <p class="presence" id="presence" aria-live="polite"></p>
+    </header>
+
+    <main>
+      <div id="public-view">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="envelope" id="envelope" aria-hidden="true">
+            <div class="env-back"></div>
+            <div class="env-paper"><span></span><span></span><span></span></div>
+            <div class="env-front"></div>
+            <div class="env-flap"></div>
+            <div class="env-seal">
+              <span class="half left"></span>
+              <span class="half right"></span>
+              <span class="seal-num" id="seal-num"></span>
+            </div>
+          </div>
+          <h1 id="hero-title">A stranger left a letter for you.</h1>
+          <p class="lede">
+            To open it, write one for someone you'll never meet. Theirs opens for you alone. Yours waits, sealed, for whoever comes next.
+          </p>
+          <p class="count" id="count">&nbsp;</p>
+        </section>
+
+        <section class="status" id="status" aria-live="polite" hidden></section>
+
+        <section class="desk" id="desk" aria-labelledby="desk-title">
+          <h2 id="desk-title">Write your letter</h2>
+          <p class="prompt" id="prompt">What would you tell a stranger if you only had one chance?</p>
+          <form id="letter-form" novalidate>
+            <label for="letter" class="visually-hidden">Your letter to a stranger</label>
+            <div class="paper">
+              <textarea id="letter" rows="11" maxlength="1400" placeholder="Dear stranger," spellcheck="true"></textarea>
+            </div>
+            <div class="meta">
+              <span id="chars" aria-live="polite"></span>
+              <span class="hint">Advice, a confession, a question you've never dared to ask.</span>
+            </div>
+            <div class="notice">
+              <p class="notice-title">Before you send</p>
+              <ul id="notice"></ul>
+            </div>
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+            <p class="helpline" id="helpline" role="note" hidden></p>
+            <button type="submit" id="send" class="primary">Seal mine and open theirs</button>
+            <div id="turnstile" class="turnstile"></div>
+          </form>
+        </section>
+
+        <section class="received" id="received" aria-labelledby="received-title" hidden>
+          <h2 id="received-title">The letter that was waiting for you</h2>
+          <p class="sub">It opened for you alone. It lives only on this device, and the copy on the server is deleted in 30 days.</p>
+          <div id="letters"></div>
+        </section>
+
+        <section class="chain" aria-labelledby="chain-title">
+          <h2 id="chain-title">The chain</h2>
+          <p class="sub">
+            One seal for every letter that has passed from hand to hand, back to the first. Each seal's colour comes from its hash, and each hash covers the one before it, so no letter can be slipped in or taken out unnoticed.
+          </p>
+          <ol class="seals" id="seals" aria-label="Letters in the chain, newest first"></ol>
+          <p class="seal-detail" id="seal-detail" aria-live="polite">&nbsp;</p>
+          <p class="verify-row">
+            <button type="button" id="verify" class="quiet">Check the whole chain</button>
+            <span id="verify-result" role="status"></span>
+          </p>
+        </section>
+
+        <section class="privacy" aria-labelledby="privacy-title">
+          <h2 id="privacy-title">How privacy works here</h2>
+          <ul>
+            <li>Your letter is encrypted before it's stored, and it's shown to exactly one person: whoever writes the next letter.</li>
+            <li>Every letter is checked automatically for abuse and personal details before it's passed on. If it's sent back, nothing is kept.</li>
+            <li>A letter is kept for 30 days after it's opened, in case its reader reports it. Then its text is deleted. Its seal stays in the chain.</li>
+            <li>I can read a letter only after its reader reports it. Every time I do, the count below goes up.</li>
+            <li>You never sign up. A random, anonymous session is created on this device when you send.</li>
+          </ul>
+          <p class="reads" id="reads">&nbsp;</p>
+          <p class="links">
+            <a href="https://github.com/Aayush-Sood101/sealed-letter">Read the code</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/Aayush-Sood101">Made by Aayush Sood</a>
+          </p>
+        </section>
+      </div>
+
+      <div id="owner-view" hidden>
+        <section class="owner" aria-labelledby="owner-title">
+          <h1 id="owner-title">The owner's desk</h1>
+          <p class="sub">
+            From here I can read a letter only if its reader reported it. Every read is logged and counted on the public page.
+          </p>
+          <form id="owner-signin" novalidate hidden>
+            <label for="owner-email">Email</label>
+            <input id="owner-email" type="email" autocomplete="email" required />
+            <button type="submit" class="primary">Send me a sign-in link</button>
+            <div id="owner-turnstile" class="turnstile"></div>
+          </form>
+          <p id="owner-message" role="status"></p>
+          <div id="owner-panel" hidden>
+            <p class="owner-stats" id="owner-stats"></p>
+            <p>
+              <button type="button" id="owner-pause" class="quiet"></button>
+              <button type="button" id="owner-signout" class="quiet">Sign out</button>
+            </p>
+            <form id="owner-seed" hidden>
+              <h2>Write letter #1</h2>
+              <label for="owner-seed-text" class="visually-hidden">Letter #1</label>
+              <div class="paper"><textarea id="owner-seed-text" rows="9" maxlength="1400" placeholder="Dear stranger,"></textarea></div>
+              <button type="submit" class="primary">Seal letter #1</button>
+            </form>
+            <h2>Reports</h2>
+            <div id="owner-reports"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <template id="letter-template">
+      <article class="letter">
+        <p class="letter-meta"></p>
+        <div class="letter-text"></div>
+        <div class="letter-actions">
+          <button type="button" class="quiet save">Save as image</button>
+          <button type="button" class="quiet forget">Forget it on this device</button>
+          <button type="button" class="quiet report-open">Report this letter</button>
+        </div>
+        <form class="report-form" hidden>
+          <label>What was wrong with it?
+            <textarea rows="3" maxlength="500" required></textarea>
+          </label>
+          <p class="sub">Reporting keeps the letter from being deleted until I've looked at it. It's the only way I can read it.</p>
+          <button type="submit" class="primary">Send report</button>
+          <button type="button" class="quiet report-cancel">Cancel</button>
+        </form>
+        <p class="report-status" role="status"></p>
+      </article>
+    </template>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
