@@ -1,5 +1,9 @@
-// The envelope shown in the GitHub profile README. Self-contained SVG: no fonts, images or
-// scripts, because GitHub proxies README images and shows them through <img>.
+// The envelope shown in the GitHub profile README. Self-contained SVG: no fonts, images, links or
+// scripts, because GitHub proxies README images and shows them through <img>. It draws only
+// public chain data: numbers, times, hashes and statuses. Never any letter text.
+import { sealHex } from './seal.ts'
+
+export type SealLink = { seq: number; hash: string; status: string }
 
 export type EnvelopeState = {
   paused: boolean
@@ -8,59 +12,66 @@ export type EnvelopeState = {
   headHash: string | null
   headSealedAt: string | null
   lastOpenedAt: string | null
+  /** The latest links, in any order. Only the newest ROW_SEALS are drawn. */
+  links?: SealLink[]
 }
 
 export type EnvelopeKind = 'sealed' | 'opened' | 'resting' | 'empty'
 
 export const WIDTH = 880
-export const HEIGHT = 260
+export const HEIGHT = 404
+export const ROW_SEALS = 20
 const JUST_OPENED_MS = 10 * 60 * 1000
 
 const THEMES = {
   light: {
-    bg: '#fbf7ef',
-    border: '#e6dcc8',
-    paper: '#f3e7cf',
-    paperEdge: '#d8c7a4',
-    flap: '#ead9b8',
-    line: '#c9b48c',
-    sheet: '#fffdf8',
-    wax: '#9d1c1f',
-    waxLight: '#c0392b',
-    waxDark: '#6e1214',
-    waxMuted: '#8a8178',
-    title: '#2b2118',
-    text: '#5a4a3a',
-    muted: '#8a7763',
-    pill: '#2b2118',
-    pillText: '#fbf7ef',
+    bg: '#f4f0e6',
+    border: '#d6cdb9',
+    rule: '#1c1a16',
+    ruleSoft: '#cdc5b3',
+    title: '#1c1a16',
+    text: '#4b463d',
+    muted: '#777064',
+    accent: '#a32b14',
+    button: '#1c1a16',
+    buttonText: '#f4f0e6',
+    envelopeEdge: 'rgba(28,26,22,0.2)',
+    thread: '#8f887a',
+    headRing: '#4b463d',
   },
   dark: {
-    bg: '#0f1115',
-    border: '#2a2e36',
-    paper: '#d8ccb2',
-    paperEdge: '#a8987a',
-    flap: '#c9bb9d',
-    line: '#9c8b6c',
-    sheet: '#efe8da',
-    wax: '#b3262a',
-    waxLight: '#d9463f',
-    waxDark: '#741416',
-    waxMuted: '#5e5850',
-    title: '#f2ece2',
-    text: '#c7bcad',
-    muted: '#8d8373',
-    pill: '#f2ece2',
-    pillText: '#0f1115',
+    bg: '#161511',
+    border: '#3b3830',
+    rule: '#ece6d8',
+    ruleSoft: '#3b3830',
+    title: '#ece6d8',
+    text: '#c3bbab',
+    muted: '#8f8879',
+    accent: '#ef7a5f',
+    button: '#ece6d8',
+    buttonText: '#161511',
+    envelopeEdge: 'rgba(0,0,0,0.5)',
+    thread: '#6d675b',
+    headRing: '#c3bbab',
   },
 } as const
 
+// Paper stays paper in both themes.
+const PAPER = {
+  envelope: '#f6f0e1',
+  stamp: '#fffdf7',
+  ink: '#1c1a16',
+  inkSoft: '#5b554a',
+  red: '#c1351c',
+  redDark: '#7f1f0c',
+  blue: '#22418f',
+  grey: '#8a8276',
+}
+
 export type Theme = keyof typeof THEMES
 
-const FONT_SERIF = "Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif"
-const FONT_SANS =
-  "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
-const FONT_MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
+const SERIF = "Georgia, 'Iowan Old Style', 'Times New Roman', serif"
+const MONO = "'Courier New', Courier, ui-monospace, SFMono-Regular, Menlo, monospace"
 
 export function escapeXml(value: unknown): string {
   return String(value).replace(
@@ -91,91 +102,153 @@ export function timeAgo(iso: string | null, now: Date): string {
   return `${Math.floor(days / 30)} months ago`
 }
 
-// A wax seal with a slightly irregular rim, drawn around (cx, cy).
-function waxSeal(
-  cx: number,
-  cy: number,
-  r: number,
-  color: string,
-  light: string,
-  dark: string,
-  label: string,
-) {
-  const points: string[] = []
-  const bumps = 14
-  for (let i = 0; i < bumps * 2; i++) {
-    const angle = (Math.PI * i) / bumps
-    const radius = r + (i % 2 === 0 ? 2.6 : -1.2) + ((i * 7) % 3) * 0.6
-    points.push(
-      `${(cx + radius * Math.cos(angle)).toFixed(1)},${(cy + radius * Math.sin(angle)).toFixed(1)}`,
-    )
-  }
-  return `<g class="seal">
-<polygon points="${points.join(' ')}" fill="${color}"/>
-<circle cx="${cx}" cy="${cy}" r="${
-    (r * 0.72).toFixed(1)
-  }" fill="none" stroke="${dark}" stroke-width="2" opacity="0.7"/>
-<circle cx="${cx}" cy="${cy}" r="${
-    (r * 0.72).toFixed(1)
-  }" fill="none" stroke="${light}" stroke-width="1" opacity="0.5" transform="translate(-0.8,-0.8)"/>
-<text x="${cx}" y="${cy + 5}" text-anchor="middle" class="seal-label" fill="${light}">${
-    escapeXml(label)
-  }</text>
-</g>`
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+
+function postmarkDate(iso: string | null): [string, string] {
+  const date = iso ? new Date(iso) : null
+  if (!date || Number.isNaN(date.getTime())) return ['', '']
+  return [`${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`, String(date.getUTCFullYear())]
 }
 
-function envelope(kind: EnvelopeKind, theme: (typeof THEMES)[Theme], headSeq: number | null) {
-  const x = 48, y = 52, w = 300, h = 168
-  const cx = x + w / 2
-  const flapTip = y + h * 0.56
-  const seal = kind === 'resting' ? theme.waxMuted : theme.wax
-  const label = headSeq ? `#${headSeq}` : '·'
-  const body =
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${theme.paper}" stroke="${theme.paperEdge}"/>
-<path d="M${x + 3},${y + h - 3} L${cx},${y + h * 0.5} L${x + w - 3},${
-      y + h - 3
-    }" fill="none" stroke="${theme.line}" stroke-width="1.2"/>`
-  if (kind === 'opened') {
-    // Flap up, a sheet half out, and the seal broken in two across the opening.
-    const oy = 96, oh = 136
-    const openBody =
-      `<rect x="${x}" y="${oy}" width="${w}" height="${oh}" rx="6" fill="${theme.paper}" stroke="${theme.paperEdge}"/>
-<path d="M${x + 3},${oy + oh - 3} L${cx},${oy + oh * 0.45} L${x + w - 3},${
-        oy + oh - 3
-      }" fill="none" stroke="${theme.line}" stroke-width="1.2"/>`
-    const half = (dx: number, rot: number, sweep: 0 | 1) =>
-      `<g transform="translate(${
-        cx + dx
-      } ${oy}) rotate(${rot})"><path d="M0,-17 A17,17 0 0,${sweep} 0,17 L${sweep ? 4 : -4},9 L${
-        sweep ? -2 : 2
-      },2 L${sweep ? 4 : -4},-6 Z" fill="${seal}" stroke="${theme.waxDark}" stroke-width="1"/></g>`
-    return `<g class="env">
-<path d="M${x},${oy} L${cx},${oy - 72} L${
-      x + w
-    },${oy} Z" fill="${theme.flap}" stroke="${theme.paperEdge}" stroke-linejoin="round"/>
-<g class="sheet"><rect x="${x + 28}" y="${oy - 50}" width="${w - 56}" height="${
-      oh * 0.8
-    }" rx="3" fill="${theme.sheet}" stroke="${theme.paperEdge}"/>
-${
-      [0, 1, 2].map((i) =>
-        `<line x1="${x + 48}" y1="${oy - 32 + i * 12}" x2="${
-          x + w - 48 - (i === 2 ? 70 : 0)
-        }" y2="${
-          oy - 32 + i * 12
-        }" stroke="${theme.line}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>`
-      ).join('')
-    }</g>
-${openBody}
-${half(-9, -14, 0)}
-${half(9, 12, 1)}
-</g>`
+const f = (n: number) => (Math.round(n * 10) / 10).toString()
+
+type Point = [number, number]
+
+// Clips a convex polygon to the half-plane a*x + b*y <= c (Sutherland–Hodgman, one edge).
+function clip(points: Point[], a: number, b: number, c: number): Point[] {
+  const out: Point[] = []
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i]!, q = points[(i + 1) % points.length]!
+    const pIn = a * p[0] + b * p[1] <= c, qIn = a * q[0] + b * q[1] <= c
+    if (pIn) out.push(p)
+    if (pIn !== qIn) {
+      const t = (c - a * p[0] - b * p[1]) / (a * (q[0] - p[0]) + b * (q[1] - p[1]))
+      out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])])
+    }
   }
-  return `<g class="env">
-${body}
-<path d="M${x},${y} L${cx},${flapTip} L${
-    x + w
-  },${y} Z" fill="${theme.flap}" stroke="${theme.paperEdge}" stroke-linejoin="round"/>
-${kind === 'empty' ? '' : waxSeal(cx, flapTip, 27, seal, theme.waxLight, theme.waxDark, label)}
+  return out
+}
+
+// Diagonal red and blue air-mail stripes across a rectangle. The inner paper is drawn on top.
+function airmailStripes(x: number, y: number, w: number, h: number): string {
+  const rect: Point[] = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+  const period = 54
+  const shapes: string[] = []
+  for (let k = -Math.ceil(h / period) - 1; k * period < w + h; k++) {
+    for (const [offset, width, color] of [[0, 18, PAPER.red], [27, 18, PAPER.blue]] as const) {
+      // Band between the lines x - y = c and x - y = c + width (stripes at 45 degrees).
+      const c = x - y + k * period + offset
+      let band = clip(rect, -1, 1, -c)
+      band = clip(band, 1, -1, c + width)
+      if (band.length >= 3) {
+        shapes.push(
+          `<polygon points="${
+            band.map((p) => `${f(p[0])},${f(p[1])}`).join(' ')
+          }" fill="${color}"/>`,
+        )
+      }
+    }
+  }
+  return shapes.join('')
+}
+
+function envelope(kind: EnvelopeKind, state: EnvelopeState, theme: (typeof THEMES)[Theme]) {
+  const x = 40, y = 40, w = 330, h = 204
+  const band = 10
+  const stampX = x + w - 92, stampY = y + 20, stampW = 70, stampH = 84
+  const face = kind === 'resting' ? PAPER.grey : PAPER.red
+  const number = state.headSeq && kind !== 'empty' ? `No. ${state.headSeq}` : '—'
+  const perforations: string[] = []
+  for (let i = 0; i <= stampW; i += 7) {
+    perforations.push(
+      `<circle cx="${stampX + i}" cy="${stampY}" r="2.2"/><circle cx="${stampX + i}" cy="${
+        stampY + stampH
+      }" r="2.2"/>`,
+    )
+  }
+  for (let j = 7; j < stampH; j += 7) {
+    perforations.push(
+      `<circle cx="${stampX}" cy="${stampY + j}" r="2.2"/><circle cx="${stampX + stampW}" cy="${
+        stampY + j
+      }" r="2.2"/>`,
+    )
+  }
+  const [day, year] = postmarkDate(kind === 'opened' ? state.lastOpenedAt : state.headSealedAt)
+  const pmInk = kind === 'opened' ? PAPER.red : PAPER.ink
+  const pmX = stampX - 34, pmY = stampY + 36
+  const postmark = kind === 'empty'
+    ? ''
+    : `<g class="postmark" opacity="0.78" transform="rotate(-9 ${pmX} ${pmY})">
+<g fill="none" stroke="${pmInk}" stroke-width="1.8">
+${
+      [0, 1, 2, 3, 4].map((i) =>
+        `<path d="M${pmX - 130} ${
+          pmY - 20 + i * 10
+        } q 9 -6 18 0 t 18 0 t 18 0 t 18 0 t 18 0 t 18 0"/>`
+      ).join('')
+    }
+<circle cx="${pmX}" cy="${pmY}" r="36" stroke-width="2.2"/>
+<circle cx="${pmX}" cy="${pmY}" r="28" stroke-width="1"/>
+</g>
+<g fill="${pmInk}" font-family="${MONO}" font-weight="700" text-anchor="middle">
+<text x="${pmX}" y="${pmY - 12}" font-size="7" letter-spacing="1">${
+      kind === 'opened' ? 'OPENED' : 'SEALED'
+    }</text>
+<text x="${pmX}" y="${pmY + 3}" font-size="11">${escapeXml(day)}</text>
+<text x="${pmX}" y="${pmY + 16}" font-size="10">${escapeXml(year)}</text>
+</g>
+</g>`
+  return `<g class="env" transform="rotate(-1.6 ${x + w / 2} ${y + h / 2})">
+<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PAPER.envelope}"/>
+${airmailStripes(x, y, w, h)}
+<rect x="${x + band}" y="${y + band}" width="${w - band * 2}" height="${
+    h - band * 2
+  }" fill="${PAPER.envelope}"/>
+<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${
+    h - 1
+  }" fill="none" stroke="${theme.envelopeEdge}"/>
+<rect x="${x + 24}" y="${
+    y + 24
+  }" width="150" height="18" fill="none" stroke="${PAPER.blue}" stroke-width="1.3"/>
+<text x="${x + 99}" y="${
+    y + 37
+  }" text-anchor="middle" font-family="${MONO}" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="${PAPER.blue}">PAR AVION · BY AIR MAIL</text>
+<text x="${x + 78}" y="${
+    y + 124
+  }" font-family="${SERIF}" font-style="italic" font-size="13" fill="${PAPER.inkSoft}">To</text>
+<text x="${x + 78}" y="${
+    y + 146
+  }" font-family="${MONO}" font-size="13.5" fill="${PAPER.ink}">whoever writes next</text>
+<line x1="${x + 78}" y1="${y + 152}" x2="${x + w - 40}" y2="${
+    y + 152
+  }" stroke="${PAPER.ink}" stroke-opacity="0.28"/>
+<text x="${x + 78}" y="${
+    y + 172
+  }" font-family="${MONO}" font-size="13.5" fill="${PAPER.ink}">c/o The Sealed Letter</text>
+<line x1="${x + 78}" y1="${y + 178}" x2="${x + w - 40}" y2="${
+    y + 178
+  }" stroke="${PAPER.ink}" stroke-opacity="0.28"/>
+<g transform="rotate(3 ${stampX + stampW / 2} ${stampY + stampH / 2})">
+<rect x="${stampX}" y="${stampY}" width="${stampW}" height="${stampH}" fill="${PAPER.stamp}"/>
+<g fill="${PAPER.envelope}">${perforations.join('')}</g>
+<rect x="${stampX + 6}" y="${stampY + 6}" width="${stampW - 12}" height="${
+    stampH - 12
+  }" fill="${face}"/>
+<circle cx="${stampX + stampW / 2}" cy="${stampY + 30}" r="11" fill="#fff6ec"/><circle cx="${
+    stampX + stampW / 2
+  }" cy="${
+    stampY + 30
+  }" r="6.5" fill="none" stroke="${PAPER.redDark}" stroke-opacity="0.5" stroke-width="1.4"/>
+<text x="${stampX + stampW / 2}" y="${
+    stampY + 59
+  }" text-anchor="middle" font-family="${SERIF}" font-size="13" font-weight="700" fill="#fff6ec">${
+    escapeXml(number)
+  }</text>
+<text x="${stampX + stampW / 2}" y="${
+    stampY + 72
+  }" text-anchor="middle" font-family="${MONO}" font-size="5.2" letter-spacing="0.2" fill="#fff6ec">SEALED LETTER</text>
+</g>
+${postmark}
 </g>`
 }
 
@@ -223,46 +296,121 @@ function copy(kind: EnvelopeKind, state: EnvelopeState, now: Date) {
   }
 }
 
+// The row of the newest seals, oldest on the left, each with its number.
+function sealRow(state: EnvelopeState, theme: (typeof THEMES)[Theme]): string {
+  const top = 282
+  const rowY = 350
+  const x0 = 52
+  const step = 39
+  const links = [...(state.links ?? [])]
+    .filter((l) => Number.isFinite(l.seq) && /^[0-9a-f]{6}/.test(l.hash))
+    .sort((a, b) => a.seq - b.seq)
+    .slice(-ROW_SEALS)
+  const shownOf = state.chainLength > links.length
+    ? `the latest ${links.length} of ${state.chainLength.toLocaleString('en-US')}`
+    : 'every letter so far'
+  const header = `<line x1="40" y1="${top}" x2="${WIDTH - 40}" y2="${top}" stroke="${theme.rule}"/>
+<text x="40" y="${
+    top + 22
+  }" font-family="${MONO}" font-size="11" font-weight="700" letter-spacing="1.4" fill="${theme.muted}">THE CHAIN · ${
+    escapeXml(shownOf.toUpperCase())
+  } · NEWEST ON THE RIGHT</text>`
+  if (links.length === 0) {
+    return `${header}
+<text x="40" y="${
+      rowY + 4
+    }" font-family="${MONO}" font-size="13" fill="${theme.muted}">The first seal will appear here.</text>`
+  }
+  const lastX = x0 + (links.length - 1) * step
+  const seals = links.map((l, i) => {
+    const cx = x0 + i * step
+    const head = i === links.length - 1 && l.status === 'sealed'
+    const r = head ? 14 : 11
+    const fill = l.status === 'withdrawn' ? PAPER.grey : sealHex(l.hash)
+    const ring = head
+      ? `<circle cx="${cx}" cy="${rowY}" r="${
+        r + 5
+      }" fill="none" stroke="${theme.headRing}" stroke-width="1.2" stroke-dasharray="3 3"/>`
+      : ''
+    const label = `<text x="${cx}" y="${
+      rowY + 34
+    }" text-anchor="middle" font-family="${MONO}" font-size="10.5"${
+      head ? ` font-weight="700" fill="${theme.accent}"` : ` fill="${theme.muted}"`
+    }>#${l.seq}</text>`
+    return `${ring}<circle cx="${cx}" cy="${rowY}" r="${r}" fill="${fill}"${
+      l.status === 'withdrawn' ? ' opacity="0.55"' : ''
+    }/><circle cx="${cx}" cy="${rowY}" r="${
+      r - 3.5
+    }" fill="none" stroke="#000" stroke-opacity="0.2" stroke-width="1.6"/>${label}`
+  })
+  const head = links[links.length - 1]!
+  const waiting = head.status === 'sealed'
+    ? `<text x="${lastX}" y="${
+      rowY - 24
+    }" text-anchor="middle" font-family="${MONO}" font-size="10" font-weight="700" letter-spacing="1" fill="${theme.accent}">WAITING</text>`
+    : ''
+  return `${header}
+<g class="row">
+${
+    links.length > 1
+      ? `<line x1="${x0}" y1="${rowY}" x2="${lastX}" y2="${rowY}" stroke="${theme.thread}"/>`
+      : ''
+  }
+${seals.join('\n')}
+${waiting}
+</g>`
+}
+
 export function renderEnvelope(state: EnvelopeState, themeName: Theme, now = new Date()): string {
   const theme = THEMES[themeName] ?? THEMES.light
   const kind = envelopeKind(state, now)
   const text = copy(kind, state, now)
-  const tx = 388
-  const ctaWidth = Math.round(text.cta.length * 7.6 + 44)
+  const tx = 410
+  const cta = `${text.cta.toUpperCase()} →`
+  const ctaWidth = Math.round(cta.length * 8.4 + 40)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="t d">
 <title id="t">${escapeXml(text.title)}</title>
 <desc id="d">${
     escapeXml(`${text.lines.join(' ')} ${text.stats.filter(Boolean).join('. ')}.`)
   }</desc>
 <style>
-.title { font-family: ${FONT_SERIF}; font-size: 28px; font-weight: 700; fill: ${theme.title}; }
-.line { font-family: ${FONT_SANS}; font-size: 15.5px; fill: ${theme.text}; }
-.stats { font-family: ${FONT_MONO}; font-size: 12.5px; fill: ${theme.muted}; }
-.cta { font-family: ${FONT_SANS}; font-size: 14px; font-weight: 600; fill: ${theme.pillText}; }
-.seal-label { font-family: ${FONT_SERIF}; font-size: 14px; font-weight: 700; fill: #f7dcd2; opacity: 0.85; }
-.seal { transform-box: fill-box; transform-origin: center; animation: breathe 3.6s ease-in-out infinite; }
-.env { animation: settle 1s ease-out backwards; }
-.sheet { animation: rise 1.2s 0.2s ease-out backwards; }
+.env { animation: settle 0.9s ease-out backwards; }
+.postmark { animation: thunk 1.1s 0.5s ease-out backwards; }
 .copy { animation: fade 0.9s 0.2s ease-out backwards; }
-@keyframes breathe { 50% { transform: scale(1.045); } }
-@keyframes settle { from { opacity: 0; transform: translateY(6px); } }
-@keyframes rise { from { transform: translateY(40px); } }
+.row { animation: fade 0.9s 0.5s ease-out backwards; }
+@keyframes settle { from { opacity: 0; } }
+@keyframes thunk { from { opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 <rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${
     HEIGHT - 1
-  }" rx="16" fill="${theme.bg}" stroke="${theme.border}"/>
-${envelope(kind, theme, kind === 'empty' ? null : state.headSeq)}
+  }" fill="${theme.bg}" stroke="${theme.border}"/>
+${envelope(kind, state, theme)}
 <g class="copy">
-<text x="${tx}" y="78" class="title">${escapeXml(text.title)}</text>
-<text x="${tx}" y="108" class="line">${escapeXml(text.lines[0])}</text>
-<text x="${tx}" y="129" class="line">${escapeXml(text.lines[1])}</text>
-<text x="${tx}" y="158" class="stats">${escapeXml(text.stats[0])}</text>
-<text x="${tx}" y="177" class="stats">${escapeXml(text.stats[1])}</text>
-<rect x="${tx}" y="194" width="${ctaWidth}" height="38" rx="19" fill="${theme.pill}"/>
-<text x="${tx + 20}" y="218" class="cta">${escapeXml(text.cta)} →</text>
+<text x="${tx}" y="80" font-family="${SERIF}" font-size="31" fill="${theme.title}">${
+    escapeXml(text.title)
+  }</text>
+<text x="${tx}" y="114" font-family="${SERIF}" font-size="17" fill="${theme.text}">${
+    escapeXml(text.lines[0])
+  }</text>
+<text x="${tx}" y="137" font-family="${SERIF}" font-size="17" fill="${theme.text}">${
+    escapeXml(text.lines[1])
+  }</text>
+<text x="${tx}" y="170" font-family="${MONO}" font-size="12.5" fill="${theme.muted}">${
+    escapeXml(text.stats[0])
+  }</text>
+<text x="${tx}" y="189" font-family="${MONO}" font-size="12.5" fill="${theme.muted}">${
+    escapeXml(text.stats[1])
+  }</text>
+<rect x="${tx}" y="208" width="${ctaWidth}" height="40" fill="${theme.button}"/>
+<text x="${
+    tx + 20
+  }" y="233" font-family="${MONO}" font-size="13" font-weight="700" letter-spacing="0.8" fill="${theme.buttonText}">${
+    escapeXml(cta)
+  }</text>
 </g>
+${sealRow(state, theme)}
 </svg>
 `
 }

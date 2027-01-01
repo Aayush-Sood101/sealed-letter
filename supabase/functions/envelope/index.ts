@@ -1,7 +1,14 @@
 // GET /envelope?theme=light|dark  The live envelope image for the GitHub profile README.
-// Public, no session needed. Shows only public numbers. Never cached, so it stays current.
-import { rpc } from '../_shared/db.ts'
-import { type EnvelopeState, renderEnvelope, type Theme } from '../_shared/svg.ts'
+// Public, no session needed. Shows only public chain data (numbers, times, hashes, statuses),
+// including a row of the latest seals. Never cached, so it stays current.
+import { db, rpc } from '../_shared/db.ts'
+import {
+  type EnvelopeState,
+  renderEnvelope,
+  ROW_SEALS,
+  type SealLink,
+  type Theme,
+} from '../_shared/svg.ts'
 
 type Stats = {
   paused: boolean
@@ -27,7 +34,15 @@ Deno.serve(async (req) => {
   const theme: Theme = new URL(req.url).searchParams.get('theme') === 'dark' ? 'dark' : 'light'
   let state: EnvelopeState
   try {
-    const [s] = await rpc<Stats[]>('public_stats', {})
+    const [[s], recent] = await Promise.all([
+      rpc<Stats[]>('public_stats', {}),
+      db()
+        .from('chain_links')
+        .select('seq,hash,status')
+        .order('seq', { ascending: false })
+        .limit(ROW_SEALS),
+    ])
+    if (recent.error) throw recent.error
     state = {
       paused: s?.paused ?? false,
       chainLength: Number(s?.chain_length ?? 0),
@@ -35,6 +50,7 @@ Deno.serve(async (req) => {
       headHash: s?.head_hash ?? null,
       headSealedAt: s?.head_sealed_at ?? null,
       lastOpenedAt: s?.last_opened_at ?? null,
+      links: ((recent.data ?? []) as SealLink[]).map((l) => ({ ...l, seq: Number(l.seq) })),
     }
   } catch {
     // Never show a broken image on the profile: fall back to a resting envelope.
