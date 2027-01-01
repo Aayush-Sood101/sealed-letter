@@ -3,7 +3,7 @@
 import { letterText, resetChain, seedGenesis, sql } from '../integration/helpers.ts'
 
 await resetChain()
-const first = letterText('browser test\'s first')
+const first = letterText("browser test's first")
 await seedGenesis(first)
 await sql.end({ timeout: 5 })
 console.log(first)
