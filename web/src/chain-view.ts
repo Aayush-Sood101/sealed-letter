@@ -1,4 +1,4 @@
-// The chain strip: one seal per letter, live over Realtime, verifiable in the browser.
+// The chain: one seal per letter, oldest to newest, live over Realtime and verifiable in the browser.
 import { type Link, verifyChain } from '../../supabase/functions/_shared/chain.ts'
 import { supabase } from './supabase'
 import { $, sealColor, shortDate } from './util'
@@ -15,42 +15,48 @@ export function onLinkChange(fn: (link: PublicLink) => void) {
 }
 
 function describe(l: PublicLink): string {
-  const opened = l.status === 'withdrawn'
+  const state = l.status === 'withdrawn'
     ? 'withdrawn after a report'
     : l.opened_at
     ? `opened ${shortDate(l.opened_at)}`
-    : 'still sealed'
-  return `Letter #${l.seq} · sealed ${shortDate(l.sealed_at)} · ${opened} · ${l.word_count} words · hash ${l.hash.slice(0, 12)}…`
+    : 'sealed, waiting for the next writer'
+  return `Letter #${l.seq} · sealed ${shortDate(l.sealed_at)} · ${state} · ${l.word_count} words · hash ${
+    l.hash.slice(0, 12)
+  }…`
 }
 
 function render() {
   const list = $<HTMLOListElement>('#seals')
   const detail = $('#seal-detail')
-  const newest = [...links.values()].sort((a, b) => b.seq - a.seq)
-  const shown = newest.slice(0, SHOWN)
-  list.replaceChildren(
-    ...shown.map((l) => {
-      const li = document.createElement('li')
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = `seal-dot ${l.status}`
-      button.style.setProperty('--wax', l.status === 'withdrawn' ? 'hsl(30 6% 50%)' : sealColor(l.hash))
-      button.setAttribute('aria-label', describe(l))
-      button.title = describe(l)
-      const show = () => (detail.textContent = describe(l))
-      button.addEventListener('mouseenter', show)
-      button.addEventListener('focus', show)
-      button.addEventListener('click', show)
-      li.append(button)
-      return li
-    }),
-  )
-  if (newest.length > SHOWN) {
+  const thread = $('#thread')
+  const all = [...links.values()].sort((a, b) => a.seq - b.seq)
+  const shown = all.slice(-SHOWN)
+  const items: HTMLElement[] = []
+  if (all.length > shown.length) {
     const li = document.createElement('li')
     li.className = 'more'
-    li.textContent = `+${(newest.length - SHOWN).toLocaleString('en-US')} earlier`
-    list.append(li)
+    li.textContent = `${(all.length - shown.length).toLocaleString('en-US')} earlier`
+    items.push(li)
   }
+  shown.forEach((l, i) => {
+    const li = document.createElement('li')
+    if (i === 0) li.dataset.label = `#${l.seq}`
+    if (i === shown.length - 1 && shown.length > 1) li.dataset.label = l.status === 'sealed' ? 'waiting' : `#${l.seq}`
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = `seal-dot ${l.status}`
+    button.style.setProperty('--wax', sealColor(l.hash))
+    button.setAttribute('aria-label', describe(l))
+    const show = () => (detail.textContent = describe(l))
+    button.addEventListener('mouseenter', show)
+    button.addEventListener('focus', show)
+    button.addEventListener('click', show)
+    li.append(button)
+    items.push(li)
+  })
+  list.replaceChildren(...items)
+  if (all.length === 0) detail.textContent = 'No seals yet. The first letter is being written.'
+  thread.scrollLeft = thread.scrollWidth
 }
 
 export async function loadChain(): Promise<void> {
@@ -78,9 +84,9 @@ export function subscribeChain() {
 }
 
 // Downloads every link (1,000 at a time) and checks each hash and each link in the browser.
-export async function verifyWholeChain(): Promise<string> {
+export async function verifyWholeChain(): Promise<{ ok: boolean; text: string }> {
   const all: PublicLink[] = []
-  for (let from = 0; ; from += 1000) {
+  for (let from = 0;; from += 1000) {
     const { data, error } = await supabase
       .from('chain_links')
       .select(COLUMNS)
@@ -92,9 +98,18 @@ export async function verifyWholeChain(): Promise<string> {
   }
   const result = await verifyChain(all)
   if (result.ok) {
-    if (result.length === 0) return 'The chain is empty so far.'
-    return `All ${result.length.toLocaleString('en-US')} seals check out, back to letter #1. Head ${result.head?.slice(0, 7)}.`
+    if (result.length === 0) return { ok: true, text: 'The chain is empty so far.' }
+    return {
+      ok: true,
+      text: `All ${result.length.toLocaleString('en-US')} seals check out, back to letter #1. Head ${
+        result.head?.slice(0, 7)
+      }.`,
+    }
   }
-  const why = { hash: 'its hash is wrong', link: 'it doesn’t point at the letter before it', gap: 'a letter is missing before it' }[result.why]
-  return `The chain breaks at letter #${result.brokenAt}: ${why}.`
+  const why = {
+    hash: 'its hash is wrong',
+    link: 'it doesn’t point at the letter before it',
+    gap: 'a letter is missing before it',
+  }[result.why]
+  return { ok: false, text: `The chain breaks at letter #${result.brokenAt}: ${why}.` }
 }

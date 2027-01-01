@@ -17,6 +17,8 @@ test('two strangers pass letters along, and the chain grows live', async ({ brow
   await expect(alice.locator('#count')).toContainText('1 letter has passed from hand to hand')
   await expect(alice.locator('#notice')).toContainText('30 days')
   await expect(alice.locator('#seals li')).toHaveCount(1)
+  await expect(alice.locator('#stat-letters')).toHaveText('1')
+  await expect(alice.locator('#stat-reads')).toHaveText('0')
 
   // Too short: sent back by the page itself.
   await alice.locator('#letter').fill('Hello')
@@ -26,6 +28,12 @@ test('two strangers pass letters along, and the chain grows live', async ({ brow
   // Alice writes and receives letter #1.
   await alice.locator('#letter').fill(letter('Alice'))
   await alice.getByRole('button', { name: 'Seal mine and open theirs' }).click()
+  // The letter opens in a dialog first; keeping it files it under "Letters left for you".
+  const reveal = alice.getByRole('dialog', { name: 'A letter for you' })
+  await expect(reveal).toBeVisible()
+  await expect(alice.locator('#reveal-note')).toContainText('sealed as #2')
+  await reveal.getByRole('button', { name: 'Keep it' }).click()
+  await expect(reveal).toBeHidden()
   await expect(alice.locator('#received')).toBeVisible()
   await expect(alice.locator('#letters .letter-text').first()).toHaveText(FIRST)
   await expect(alice.locator('#status')).toContainText('Your letter #2 is sealed')
@@ -37,6 +45,7 @@ test('two strangers pass letters along, and the chain grows live', async ({ brow
   // Bob writes and receives Alice's letter; Alice sees hers was opened.
   await bob.locator('#letter').fill(letter('Bob'))
   await bob.getByRole('button', { name: 'Seal mine and open theirs' }).click()
+  await bob.getByRole('dialog', { name: 'A letter for you' }).getByRole('button', { name: 'Keep it' }).click()
   await expect(bob.locator('#letters .letter-text').first()).toHaveText(letter('Alice'))
   await expect(alice.locator('#status')).toContainText('Your letter #2 was opened')
 

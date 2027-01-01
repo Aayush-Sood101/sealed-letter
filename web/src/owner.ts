@@ -84,7 +84,7 @@ function reportRow(report: Report): HTMLElement {
   const output = el('div', '', 'read-output')
   const actions = el('p', '', 'letter-actions')
   if (report.status !== 'dismissed' && report.letterAvailable) {
-    const read = el('button', 'Read this letter (logged)', 'primary')
+    const read = el('button', 'Read this letter (logged)', 'primary small')
     read.type = 'button'
     read.onclick = async () => {
       if (!confirm(`Reading letter #${report.seq} is logged and counted on the public page. Read it?`)) return
@@ -101,7 +101,7 @@ function reportRow(report: Report): HTMLElement {
     actions.append(read)
   }
   const button = (label: string, action: string, confirmText: string, done: string) => {
-    const b = el('button', label, 'quiet')
+    const b = el('button', label, 'ghost small')
     b.type = 'button'
     b.onclick = () => {
       if (confirm(confirmText)) void act(action, { reportId: report.id }, done)
