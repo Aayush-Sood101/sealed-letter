@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests (Deno)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno task fmt:check
+      - run: deno task lint
+      - run: deno task check
+      - run: deno task test
+
+  db:
+    name: Database and functions (local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # Cloudflare's public Turnstile test secret: it accepts only the dummy token.
+      TURNSTILE_SECRET: "1x0000000000000000000000000000000AA"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Write throwaway function secrets
+        run: |
+          {
+            echo "LETTER_KEY=$(openssl rand -base64 32)"
+            echo "IP_SALT=$(openssl rand -hex 32)"
+            echo "SCREENER=stub"
+            echo "TURNSTILE_SECRET=$TURNSTILE_SECRET"
+            echo "ALLOWED_ORIGINS=http://localhost:5173"
+          } > supabase/functions/.env
+
+      - name: Start Supabase
+        run: supabase start -x studio,imgproxy,storage-api,logflare,vector,supavisor,postgres-meta
+
+      - name: pgTAP tests
+        run: supabase test db
+
+      - name: Integration tests
+        run: |
+          supabase status -o env \
+            --override-name api.url=SUPABASE_URL \
+            --override-name auth.publishable_key=SUPABASE_PUBLISHABLE_KEY \
+            --override-name auth.secret_key=SUPABASE_SECRET_KEY \
+            --override-name db.url=SUPABASE_DB_URL \
+            --override-name mailpit.url=MAILPIT_URL \
+            > supabase/functions/.env.test
+          echo "TURNSTILE_TEST_TOKEN=XXXX.DUMMY.TOKEN.XXXX" >> supabase/functions/.env.test
+          cut -d= -f1 supabase/functions/.env.test
+          deno task test:integration
+
+      - name: Function logs on failure
+        if: failure()
+        run: docker logs "$(docker ps --filter name=edge_runtime --format '{{.Names}}' | head -1)" 2>&1 | tail -200 || true
+
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm --prefix web ci
+      - run: npm --prefix web run build
